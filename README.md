@@ -3,8 +3,13 @@
 
 # AVM 架构设计方案
 
+| 项目 | 内容 |
+|---|---|
+| 文档名称 | AVM 架构设计方案 |
 | 适用平台 | Windows（Visual Studio/MSVC）、Linux（GCC/Clang） |
 | 运行形态 | Windows/Linux 用户态单进程应用程序 |
+| 核心技术基线 | C++17、CMake、进程内模块化、可选 DLL/SO 插件 |
+| 文档状态 | 初版，作为详细设计与开发拆分依据 |
 
 ## 1. 引言
 
@@ -117,6 +122,7 @@ AVM 本体是一个普通的用户态进程，不是分布式系统，不默认�
 
 ### 3.1 进程内逻辑架构
 
+```text
 ┌──────────────────────────── AVM 进程 ────────────────────────────┐
 │                                                                  │
 │  AvmApp                                                          │
@@ -151,19 +157,19 @@ AVM 本体是一个普通的用户态进程，不是分布式系统，不默认�
 │  可选扩展模块                                                    │
 │   Recorder / DebugDumper / NetControl / DiagnosticsExporter      │
 └──────────────────────────────────────────────────────────────────┘
-
+```
 
 ### 3.2 核心数据流与控制流
 
 核心数据流固定为：
 
-
+```text
 Input → FrameSet → Stitch/Process → Scene/Canvas → Render → Output
-
+```
 
 控制流为：
 
-
+```text
 输入健康、用户事件、标定状态
              │
              ▼
@@ -171,11 +177,11 @@ Input → FrameSet → Stitch/Process → Scene/Canvas → Render → Output
              │ ViewState / HealthState
              ▼
        Renderer + UI Overlay
-
+```
 
 标定流为：
 
-
+```text
 加密标定文件
    → 解密
    → 格式与参数校验
@@ -183,7 +189,7 @@ Input → FrameSet → Stitch/Process → Scene/Canvas → Render → Output
    → 生成 RuntimeCalibration
    → 帧边界原子切换
    → Stitcher / Renderer 使用
-
+```
 
 高频图像帧不通过通用事件总线传输；通用事件机制仅用于低频控制、健康和诊断事件。
 
@@ -202,7 +208,7 @@ Input → FrameSet → Stitch/Process → Scene/Canvas → Render → Output
 
 ### 3.4 推荐源码目录
 
-
+```text
 avm/
 ├── CMakeLists.txt
 ├── CMakePresets.json
@@ -259,7 +265,7 @@ avm/
 │   ├── golden/
 │   └── fault_injection/
 └── docs/
-
+```
 
 ---
 
@@ -280,7 +286,7 @@ avm/
 
 概念定义如下，实际 SDK 使用明确的数据布局和释放机制：
 
-
+```text
 Frame
 ├── camera_id              # FRONT / REAR / LEFT / RIGHT
 ├── width / height
@@ -301,7 +307,7 @@ FrameSet
 ├── dropped_camera_mask
 ├── synchronization_state
 └── trace_id
-
+```
 
 要求：
 
@@ -317,7 +323,7 @@ FrameSet
 
 拼接或渲染结果应关联：
 
-
+```text
 frame_set_id
 trace_id
 calibration_id
@@ -327,7 +333,7 @@ stitch_start/end_time
 render_start/end_time
 dropped_camera_mask
 health_flags
-
+```
 
 这些元信息用于日志关联、性能统计、问题回放和标定版本追踪。
 
@@ -354,14 +360,14 @@ health_flags
 
 需记录：
 
-
+```text
 received_frame_count
 composed_frame_set_count
 dropped_frame_count
 sync_timeout_count
 latest_frame_age
 queue_depth
-
+```
 
 ---
 
@@ -447,20 +453,20 @@ FFmpeg 等第三方依赖只存在于该模块内部，不进入公共 SDK。
 
 UI 不直接操作输入和标定文件，其输入为：
 
-
+```text
 ViewState + HealthState + 必要的布局配置
-
+```
 
 输出为抽象绘制指令：
 
-
+```text
 UiDrawList
 ├── Line
 ├── Text
 ├── Icon
 ├── TextureRegion
 └── Visibility / Style
-
+```
 
 渲染器负责执行绘制指令。这样可使 UI 逻辑独立测试，并避免 UI 模块持有 OpenGL 上下文。
 
@@ -472,7 +478,7 @@ UiDrawList
 
 建议基础状态：
 
-
+```text
 Boot
   → SelfCheck
   → Standby
@@ -480,11 +486,11 @@ Boot
        ├─→ Degraded → Active
        ├─→ Fault
        └─→ Standby
-
+```
 
 典型事件：
 
-
+```text
 CalibReady
 CalibInvalid
 InputReady
@@ -498,7 +504,7 @@ RendererReady
 RendererFailed
 CriticalError
 Shutdown
-
+```
 
 状态机不直接执行文件加载、OpenGL 调用等操作，而是输出目标状态和动作请求，由对应模块执行。
 
@@ -512,7 +518,7 @@ Shutdown
 
 `ViewState` 至少包含：
 
-
+```text
 system_state
 view_mode
 active_camera
@@ -520,7 +526,7 @@ show_guidelines
 warning_level
 calibration_id
 state_version
-
+```
 
 ### 6.3 异常与降级矩阵
 
@@ -569,7 +575,7 @@ state_version
 
 ### 7.2 运行时标定加载
 
-
+```text
 Encrypted Calibration File
         │
         ▼
@@ -594,7 +600,7 @@ RuntimeCalibration
   ├── Blend Mask
   ├── GPU Resources（如适用）
   └── calibration_id
-
+```
 
 更新流程：
 
@@ -608,14 +614,14 @@ RuntimeCalibration
 
 标定文件不进入日志滚动目录：
 
-
+```text
 data/
 ├── logs/
 │   └── avm_YYYYMMDD.log
 └── calibration/
     ├── current.avmcal
     └── backup.avmcal
-
+```
 
 写入要求：
 
@@ -632,7 +638,7 @@ data/
 
 逻辑容器：
 
-
+```text
 Magic
 ContainerVersion
 CalibrationSchemaVersion
@@ -642,7 +648,7 @@ Nonce
 PayloadLength
 Ciphertext
 AuthenticationTag
-
+```
 
 要求：
 
@@ -665,13 +671,13 @@ AuthenticationTag
 
 提供 `calib_tool`：
 
-
+```text
 import      导入原始标定并校验
 encrypt     生成加密标定文件
 inspect     查看非敏感元数据
 decrypt     受控解密，供离线工具使用
 verify      校验完整性、格式和参数合法性
-
+```
 
 ---
 
@@ -726,13 +732,13 @@ Windows 与 Linux 的 GPU 驱动、栅格化和浮点结果可能存在细微差
 
 等级：
 
-
+```text
 TRACE / DEBUG / INFO / WARN / ERROR / FATAL
-
+```
 
 字段建议：
 
-
+```text
 wall_time
 monotonic_time
 level
@@ -742,7 +748,7 @@ trace_id
 frame_set_id
 calibration_id
 message
-
+```
 
 实现要求：
 
@@ -773,7 +779,7 @@ message
 
 日志之外维护轻量内存指标：
 
-
+```text
 input_fps[camera]
 frames_received
 frames_dropped
@@ -786,7 +792,7 @@ log_messages_dropped
 current_calibration_id
 current_state
 plugin_health
-
+```
 
 指标可每秒输出摘要，或由调试 UI、诊断模块查询，避免逐帧打印。
 
@@ -807,8 +813,7 @@ plugin_health
 
 ### 10.2 配置示例
 
-yaml
-
+```yaml
 config_version: 1
 plugin_dir: plugins
 
@@ -892,14 +897,13 @@ logging:
   file: data/logs/avm.log
   module_levels:
     render_gl: info
-
+```
 
 实时视频版本仅切换输入选择及启用对应模块，其余配置保持一致。
 
 新增扩展模块示例：
 
-yaml
-
+```yaml
   - id: recorder
     library: avm_recorder
     enabled: true
@@ -907,7 +911,7 @@ yaml
     depends_on: [stitch]
     config:
       output_dir: record
-
+```
 
 ---
 
@@ -929,7 +933,7 @@ yaml
 
 插件使用统一 C 入口完成版本查询、创建和销毁，概念流程为：
 
-
+```text
 查询插件描述与 API 版本
 → 校验兼容性
 → Create
@@ -939,7 +943,7 @@ yaml
 → Stop
 → Destroy
 → 确认无代码和资源引用后卸载动态库
-
+```
 
 约束：
 
@@ -955,7 +959,7 @@ yaml
 
 ### 11.3 独立构建目标
 
-
+```text
 avm
 avm_input_static
 avm_input_ffmpeg
@@ -966,7 +970,7 @@ avm_render_gl
 avm_ui_overlay
 avm_output_window
 avm_output_image
-
+```
 
 模块验证方式：
 
@@ -983,7 +987,7 @@ avm_output_image
 
 热卸载必须先完成：
 
-
+```text
 停止输入
 → 停止产生新任务
 → 排空或取消流水线
@@ -992,7 +996,7 @@ avm_output_image
 → 销毁 GPU 资源
 → Destroy 全部对象
 → 卸载动态库
-
+```
 
 任一条件不满足均可能导致崩溃，因此首版只支持进程重启替换。
 
@@ -1002,14 +1006,14 @@ avm_output_image
 
 ### 12.1 统一生命周期
 
-
+```text
 Create
 → Configure       校验配置
 → Initialize      分配资源，不启动数据生产
 → Start           启动线程、输入和处理
 → Stop            停止新数据和新任务
 → Destroy         释放资源
-
+```
 
 启动按依赖顺序执行，停止按相反顺序执行。任一必需模块初始化失败时，已初始化模块必须完整回滚。
 
@@ -1028,7 +1032,7 @@ Create
 
 静态图调试模式可以使用单线程顺序执行：
 
-
+```cpp
 while (running) {
     FrameSet frames = input.next();
     ViewState view = state_machine.update(events, health);
@@ -1037,7 +1041,7 @@ while (running) {
     renderer.draw(result, calibration_snapshot, view, draw_list);
     output.present();
 }
-
+```
 
 该模式仅用于验证逻辑等价性，不代表实时模式的完整线程实现。
 
@@ -1056,21 +1060,13 @@ while (running) {
 示例：
 
 ```bash
-# Windows (Visual Studio 2026)
-cmake --preset windows-vs2026
-cmake --build --preset windows-vs2026
-
-# Windows (Visual Studio 2022)
-cmake --preset windows-vs2022
-cmake --build --preset windows-vs2022
+# Windows
+cmake -S . -B build/vs -G "Visual Studio 17 2022" -A x64
+cmake --build build/vs --config RelWithDebInfo
 
 # Linux
-cmake --preset linux-ninja
-cmake --build --preset linux-ninja
-
-# 运行（工作目录为项目根目录）
-./build/vs2026/RelWithDebInfo/avm.exe                # 默认使用 configs/static_demo.yaml
-./build/linux/avm --config configs/static_demo.yaml --frames 30
+cmake -S . -B build/linux -G Ninja -DCMAKE_BUILD_TYPE=RelWithDebInfo
+cmake --build build/linux
 ```
 
 ### 13.2 平台抽象
@@ -1228,3 +1224,108 @@ Linux + ASan/UBSan
 - 调试图片和录像是否包含敏感信息由发布策略明确。
 
 ---
+
+## 16. 实施计划
+
+### M1：静态图垂直链路
+
+目标：
+
+- 建立 SDK、配置、日志和 PAL；
+- 确定标定文件及加密格式，避免后续返工；
+- 完成静态四图输入；
+- 完成标定加载、CPU 拼接、基础渲染、UI 和图片输出；
+- Windows/Linux 均可运行；
+- 建立第一组黄金用例。
+
+### M2：插件化与替换验证
+
+目标：
+
+- 核心角色模块插件化；
+- 完成 API 版本、依赖和生命周期检查；
+- 完成严格配置校验；
+- 提供 `module_test_host`；
+- 验证只替换一个插件、主程序不重编；
+- 完成 Windows/Linux 基本打包。
+
+### M3：实时视频与健康管理
+
+目标：
+
+- 接入实时视频；
+- 完成四路同步、超时、有界队列和丢帧策略；
+- 完成 Active/Degraded/Fault 行为；
+- 建立运行指标；
+- 完成断流恢复和故障注入测试。
+
+### M4：性能与发布加固
+
+目标：
+
+- 根据目标硬件建立性能基线；
+- 优化内存分配、帧拷贝、GPU 资源和流水并行；
+- 完善 CI、ASan/UBSan、持续运行测试；
+- 完善标定更新与回滚；
+- 完成发布包、版本报告、转储与诊断文档；
+- 使用新增扩展模块验证配置化扩展能力。
+
+---
+
+## 17. 主要风险与应对
+
+| 风险 | 影响 | 应对 |
+|---|---|---|
+| 插件 ABI 不稳定 | 单独替换后崩溃或行为异常 | 稳定 SDK、C 入口、版本检查、限制跨边界类型 |
+| 模块停止顺序不清 | 退出崩溃、资源泄漏 | 统一生命周期、停止数据流后再销毁和卸载 |
+| RTSP 时间基准不一致 | 四路无法可靠同步 | 记录时间戳来源、组帧窗口、接收时间和健康指标 |
+| 使用过期帧维持画面 | 延时增大且故障不可见 | 最大帧龄、超时降级、禁止长期正常展示旧帧 |
+| 标定只加密不校验 | 可信文件仍可能产生错误几何 | 增加 Schema、范围、坐标和分辨率匹配校验 |
+| GPU 跨平台像素差异 | 黄金测试误报 | CPU 严格基线，GPU 使用容差或区域比较 |
+| 通用事件总线承载图像 | 数据所有权和性能失控 | 数据面固定流水线，事件仅用于低频控制 |
+| 首版支持热卸载 | 复杂度和崩溃风险显著增加 | 首版仅支持重启替换 |
+| 第三方依赖进入 SDK | 模块构建和二进制兼容性耦合 | 第三方依赖限制在具体插件内部 |
+| 密钥管理不足 | 加密形同虚设 | KeyProvider 抽象，按环境替换安全实现 |
+
+---
+
+## 18. 交付物与文档基线
+
+除源码外，至少交付：
+
+1. 《AVM 数据协议》：`Frame`、`FrameSet`、输出元信息、缓冲生命周期和时间基准；
+2. 《模块 ABI 与生命周期规范》：插件入口、ABI 约束、启停顺序和错误处理；
+3. 《配置 Schema》：版本、角色、依赖、输入、标定、日志和输出配置；
+4. 《异常降级与验收矩阵》：故障行为、日志、健康状态和恢复条件；
+5. 《标定数据与坐标规范》：单位、坐标系、模型、版本和运行时资源生成；
+6. 静态图与实时视频示例配置；
+7. `calib_tool` 和 `module_test_host`；
+8. Windows/Linux 构建、发布和测试说明。
+
+其中前四项是模块并行开发前必须冻结的基础规范；标定坐标与格式规范应在 M1 阶段同步确定。
+
+---
+
+## 19. 总结
+
+本方案将 AVM 定义为一个 Windows/Linux 用户态单进程应用，内部采用固定核心流水线和模块化设计：
+
+```text
+统一输入
+→ 标准 FrameSet
+→ 标定驱动的投影拼接
+→ 状态机驱动的视图与 UI
+→ 可替换渲染和输出
+```
+
+通过以下机制满足工程要求：
+
+- **CMake、PAL 和依赖隔离**保证跨平台共用代码；
+- **静态图与实时视频归一化**保证下游逻辑一致；
+- **不可变标定和状态快照**保证跨线程访问安全；
+- **有界队列、超时和健康状态**保证实时链路行为可预测；
+- **稳定 SDK 与角色插件**支持模块独立编译、替换和配置扩展；
+- **异步分级日志和运行指标**保证问题可诊断且不阻塞主链路；
+- **独立加密标定存储和工具链**保证标定文件可管理、可校验、可回滚；
+- **静态黄金用例、契约测试和故障注入**保证架构能力可以被持续验证。
+
