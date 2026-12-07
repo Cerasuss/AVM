@@ -1,0 +1,67 @@
+config_version: 1
+plugin_dir: plugins
+
+input:
+  selected: input_static
+
+modules:
+  - id: input_static
+    library: avm_input_static
+    provides: input
+    enabled: true
+    required: true
+    config:
+      cameras:
+        front: assets/front.png
+        rear: assets/rear.png
+        left: assets/left.png
+        right: assets/right.png
+      mode: loop
+      repeat_fps: 10
+
+  - id: state_machine
+    library: avm_state_machine
+    enabled: true
+    required: true
+
+  - id: calibration
+    library: avm_calibration
+    enabled: true
+    required: true
+    config:
+      file: data/calibration/current.avmcal
+      key_provider: env
+
+  - id: stitch
+    library: avm_stitch_cpu
+    provides: stitcher
+    enabled: true
+    required: true
+    depends_on: [calibration]
+
+  - id: renderer
+    library: avm_render_gl
+    provides: renderer
+    enabled: true
+    required: true
+    depends_on: [calibration, state_machine]
+
+  - id: ui
+    library: avm_ui_overlay
+    provides: ui
+    enabled: true
+    required: true
+    depends_on: [state_machine]
+
+outputs:
+  window:
+    enabled: true
+  image:
+    enabled: false
+    path: output/avm.png
+
+logging:
+  level: info
+  queue_size: 8192
+  console: true
+  file: data/logs/avm.log

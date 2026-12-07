@@ -1,0 +1,16 @@
+# Build outputs (build scripts under build/ are tracked)
+build/*
+!build/build_vs2026.cmd
+!build/build_linux.sh
+
+# Built plugin binaries
+plugins/*.dll
+plugins/*.so
+
+# Runtime outputs
+output/*
+!output/.gitkeep
+data/logs/*.log
+
+# IDE
+.vs/

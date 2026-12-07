@@ -1056,13 +1056,21 @@ while (running) {
 示例：
 
 ```bash
-# Windows
-cmake -S . -B build/vs -G "Visual Studio 17 2022" -A x64
-cmake --build build/vs --config RelWithDebInfo
+# Windows (Visual Studio 2026)
+cmake --preset windows-vs2026
+cmake --build --preset windows-vs2026
+
+# Windows (Visual Studio 2022)
+cmake --preset windows-vs2022
+cmake --build --preset windows-vs2022
 
 # Linux
-cmake -S . -B build/linux -G Ninja -DCMAKE_BUILD_TYPE=RelWithDebInfo
-cmake --build build/linux
+cmake --preset linux-ninja
+cmake --build --preset linux-ninja
+
+# 运行（工作目录为项目根目录）
+./build/vs2026/RelWithDebInfo/avm.exe                # 默认使用 configs/static_demo.yaml
+./build/linux/avm --config configs/static_demo.yaml --frames 30
 ```
 
 ### 13.2 平台抽象

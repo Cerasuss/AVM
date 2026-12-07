@@ -1,0 +1,34 @@
+config_version: 1
+plugin_dir: plugins
+
+input:
+  selected: input_live
+
+modules:
+  - id: input_live
+    library: avm_input_ffmpeg
+    provides: input
+    enabled: true
+    required: true
+    config:
+      uris:
+        front: rtsp://example/front
+        rear: rtsp://example/rear
+        left: rtsp://example/left
+        right: rtsp://example/right
+      sync_tolerance_ms: 30
+      input_timeout_ms: 300
+      max_frame_age_ms: 300
+
+outputs:
+  window:
+    enabled: true
+  image:
+    enabled: false
+    path: output/avm.png
+
+logging:
+  level: info
+  queue_size: 8192
+  console: true
+  file: data/logs/avm.log
