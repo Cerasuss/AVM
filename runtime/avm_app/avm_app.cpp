@@ -37,7 +37,7 @@ void print_usage()
     std::puts("AVM - 360 degree around view monitor");
     std::puts("Usage: avm [options]");
     std::puts("  -c, --config <path>    configuration file (default: configs/static_demo.yaml)");
-    std::puts("  -n, --frames <count>    frames to process (0 = run until interrupted, default: 30)");
+    std::puts("  -n, --frames <count>    frames to process (0 = run until interrupted, default: 0)");
     std::puts("  -h, --help             show this help");
 }
 
@@ -63,7 +63,7 @@ bool resolve_default_config(std::string& out)
 int AvmApp::run(int argc, char** argv)
 {
     std::string config_path;
-    std::uint64_t frame_limit = 30;
+    std::uint64_t frame_limit = 0;
 
     for (int i = 1; i < argc; ++i) {
         const std::string arg = argv[i] != nullptr ? argv[i] : "";
