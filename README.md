@@ -1069,6 +1069,15 @@ cmake -S . -B build/linux -G Ninja -DCMAKE_BUILD_TYPE=RelWithDebInfo
 cmake --build build/linux
 ```
 
+### 13.1.1 Visual Studio 直接打开（免命令行）
+
+仓库根目录提供 `AVM.sln`，克隆后可直接双击在 Visual Studio 2026 中打开并构建（`msvc/` 下为手写工程，无第三方依赖）：
+
+- 工程划分与 CMake 一致：`avm_pal` → `avm_services` → `avm_runtime` → `avm`（`sdk` 为纯头文件不设工程）；
+- 输出统一在 `bin/Debug|Release\`（中间文件在 `obj/`，均已 gitignore）；
+- `avm` 工程的调试工作目录已设为仓库根目录，F5 直接运行即可找到 `configs/`、`data/`；
+- 新增源文件：在对应 `msvc/*.vcxproj` 的 `ClCompile`/`ClInclude` 列表中添加相对路径条目；新增模块：复制一个现有 `.vcxproj` 修改 GUID 与源文件列表，并在 `AVM.sln` 中登记。
+
 ### 13.2 平台抽象
 
 PAL 集中处理：

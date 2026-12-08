@@ -3,6 +3,10 @@ build/*
 !build/build_vs2026.cmd
 !build/build_linux.sh
 
+# Visual Studio solution outputs
+bin/
+obj/
+
 # Built plugin binaries
 plugins/*.dll
 plugins/*.so

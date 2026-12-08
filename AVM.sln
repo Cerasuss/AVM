@@ -1,0 +1,42 @@
+Microsoft Visual Studio Solution File, Format Version 12.00
+# Visual Studio Version 18
+VisualStudioVersion = 18.10.1.1
+MinimumVisualStudioVersion = 10.0.40219.1
+Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "avm_pal", "msvc\avm_pal.vcxproj", "{6F2A3B41-8C4D-4E5F-9A6B-1C2D3E4F5A61}"
+EndProject
+Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "avm_services", "msvc\avm_services.vcxproj", "{7A3B4C52-9D5E-4F60-8B7C-2D3E4F5A6B72}"
+EndProject
+Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "avm_runtime", "msvc\avm_runtime.vcxproj", "{8B4C5D63-1E6F-4A71-9C8D-3E4F5A6B7C83}"
+EndProject
+Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "avm", "msvc\avm.vcxproj", "{9C5D6E74-2F70-4B82-8D9E-4F5A6B7C8D94}"
+EndProject
+Global
+	GlobalSection(SolutionConfigurationPlatforms) = preSolution
+		Debug|x64 = Debug|x64
+		Release|x64 = Release|x64
+	EndGlobalSection
+	GlobalSection(ProjectConfigurationPlatforms) = postSolution
+		{6F2A3B41-8C4D-4E5F-9A6B-1C2D3E4F5A61}.Debug|x64.ActiveCfg = Debug|x64
+		{6F2A3B41-8C4D-4E5F-9A6B-1C2D3E4F5A61}.Debug|x64.Build.0 = Debug|x64
+		{6F2A3B41-8C4D-4E5F-9A6B-1C2D3E4F5A61}.Release|x64.ActiveCfg = Release|x64
+		{6F2A3B41-8C4D-4E5F-9A6B-1C2D3E4F5A61}.Release|x64.Build.0 = Release|x64
+		{7A3B4C52-9D5E-4F60-8B7C-2D3E4F5A6B72}.Debug|x64.ActiveCfg = Debug|x64
+		{7A3B4C52-9D5E-4F60-8B7C-2D3E4F5A6B72}.Debug|x64.Build.0 = Debug|x64
+		{7A3B4C52-9D5E-4F60-8B7C-2D3E4F5A6B72}.Release|x64.ActiveCfg = Release|x64
+		{7A3B4C52-9D5E-4F60-8B7C-2D3E4F5A6B72}.Release|x64.Build.0 = Release|x64
+		{8B4C5D63-1E6F-4A71-9C8D-3E4F5A6B7C83}.Debug|x64.ActiveCfg = Debug|x64
+		{8B4C5D63-1E6F-4A71-9C8D-3E4F5A6B7C83}.Debug|x64.Build.0 = Debug|x64
+		{8B4C5D63-1E6F-4A71-9C8D-3E4F5A6B7C83}.Release|x64.ActiveCfg = Release|x64
+		{8B4C5D63-1E6F-4A71-9C8D-3E4F5A6B7C83}.Release|x64.Build.0 = Release|x64
+		{9C5D6E74-2F70-4B82-8D9E-4F5A6B7C8D94}.Debug|x64.ActiveCfg = Debug|x64
+		{9C5D6E74-2F70-4B82-8D9E-4F5A6B7C8D94}.Debug|x64.Build.0 = Debug|x64
+		{9C5D6E74-2F70-4B82-8D9E-4F5A6B7C8D94}.Release|x64.ActiveCfg = Release|x64
+		{9C5D6E74-2F70-4B82-8D9E-4F5A6B7C8D94}.Release|x64.Build.0 = Release|x64
+	EndGlobalSection
+	GlobalSection(SolutionProperties) = preSolution
+		HideSolutionNode = FALSE
+	EndGlobalSection
+	GlobalSection(ExtensibilityGlobals) = postSolution
+		SolutionGuid = {0D6E7F85-3A81-4C93-9EAF-5A6B7C8D9EA5}
+	EndGlobalSection
+EndGlobal
